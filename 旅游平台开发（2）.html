@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑龙江旅游 - 全域旅游服务平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding-top: 120px; /* 适配固定导航栏 */
+        }
+        /* 头部导航栏 - 固定顶部 */
+        .header {
+            background-color: #0a2463;
+            color: white;
+            padding: 20px 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .nav {
+            display: flex;
+            justify-content: space-around;
+            font-size: 18px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav a:hover {
+            color: #4a90e2;
+        }
+        .nav a.active {
+            border-bottom: 2px solid #4a90e2;
+        }
+        /* 内容区域通用样式 */
+        .content {
+            padding: 20px;
+            min-height: calc(100vh - 220px);
+        }
+        .page-title {
+            font-size: 42px;
+            color: #0a2463;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .page-title::after {
+            content: "";
+            display: block;
+            width: 200px;
+            height: 4px;
+            background-color: #4a90e2;
+            margin: 15px auto 0;
+        }
+        /* 页面淡入淡出动画 */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+        /* 首页样式 - 冰雪地图横幅 */
+        .home-banner {
+            position: relative;
+            height: 400px;
+            background: url("photo1.jpg") center/cover;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        /* 飘雪动画容器 */
+        #snow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        /* 冰雪艺术字样式 */
+        .snow-text {
+            font-size: 42px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px rgba(135, 206, 250, 0.8),
+                0 0 20px rgba(135, 206, 250, 0.6),
+                0 0 30px rgba(135, 206, 250, 0.4),
+                2px 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 4px;
+            font-family: "STKaiti", "KaiTi", serif;
+            position: relative;
+            z-index: 2;
+        }
+        .snow-text::before {
+            content: "❄️";
+            position: absolute;
+            left: -40px;
+            top: -10px;
+            font-size: 36px;
+            animation: snowfall 3s infinite linear;
+        }
+        .snow-text::after {
+            content: "❄️";
+            position: absolute;
+            right: -40px;
+            bottom: -10px;
+            font-size: 36px;
+            animation: snowfall 3s infinite linear reverse;
+        }
+        @keyframes snowfall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0.8; }
+            50% { transform: translateY(10px) rotate(180deg); opacity: 1; }
+            100% { transform: translateY(-10px) rotate(360deg); opacity: 0.8; }
+        }
+        .home-desc {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 18px;
+            line-height: 1.8;
+            color: #333;
+        }
+        /* 热门景点样式 - 悬浮动效 + 点击跳转 */
+        .spot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .spot-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer; /* 点击手势 */
+        }
+        .spot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        .spot-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .spot-info {
+            padding: 16px;
+        }
+        .spot-info h4 {
+            font-size: 22px;
+            color: #0a2463;
+            margin-bottom: 8px;
+        }
+        .spot-info p {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+        }
+        /* 景点详情页样式 */
+        .detail-desc {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 18px;
+            line-height: 2;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .detail-img-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .detail-img-grid img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .back-btn {
+            display: inline-block;
+            background: #0a2463;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .back-btn:hover {
+            background: #4a90e2;
+        }
+        /* 热门饭店样式 - 悬浮动效 */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .food-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .food-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        .food-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .food-card h4 {
+            padding: 12px;
+            font-size: 20px;
+            color: #0a2463;
+        }
+        /* 文创产品样式 - 升级简介+悬浮动效 */
+        .cultural-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .cultural-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer; /* 新增点击手势 */
+        }
+        .cultural-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        .cultural-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .cultural-card h4 {
+            padding: 12px;
+            font-size: 20px;
+            color: #0a2463;
+        }
+        .cultural-card p {
+            padding: 0 12px 12px;
+            color: #666;
+            font-size: 14px;
+        }
+        /* 路线样式 - 新增点击手势 */
+        .route-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .route-item {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .route-header {
+            background-color: #0a2463;
+            color: white;
+            padding: 16px 24px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .route-day {
+            display: flex;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer; /* 新增：点击手势 */
+            transition: all 0.3s ease; /* 新增：悬浮动画 */
+        }
+        .route-day:hover {
+            background-color: #f8f9fa; /* 新增：悬浮高亮 */
+        }
+        .route-day:last-child {
+            border-bottom: none;
+        }
+        .route-day-img {
+            width: 120px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 20px;
+        }
+        .route-day-info {
+            flex: 1;
+        }
+        .route-day-info p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+        }
+        .route-tips {
+            padding: 15px 24px;
+            background: #f8f9fa;
+            color: #0a2463;
+            font-weight: bold;
+        }
+        /* 关于我们+业务拓展 */
+        .contact-box, .business-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 18px;
+            line-height: 2;
+            color: #333;
+        }
+        /* 底部版权栏 */
+        .footer {
+            background-color: #0a2463;
+            color: white;
+            text-align: center;
+            padding: 24px 16px;
+            margin-top: 40px;
+        }
+        .footer p {
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+        .footer .tags {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        /* 返回顶部按钮 */
+        #backTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: #0a2463;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 998;
+            transition: all 0.3s ease;
+        }
+        #backTop:hover {
+            background: #4a90e2;
+        }
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+            .nav {
+                font-size: 16px;
+            }
+            .page-title {
+                font-size: 32px;
+            }
+            .route-day {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .route-day-img {
+                margin-bottom: 10px;
+            }
+            .detail-img-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 飘雪动画画布 -->
+    <canvas id="snow"></canvas>
+
+    <!-- 头部导航 -->
+    <div class="header">
+        <h1>黑龙江旅游</h1>
+        <div class="nav">
+            <a class="nav-link active" data-page="home">首页</a>
+            <a class="nav-link" data-page="spots">热门景点</a>
+            <a class="nav-link" data-page="food">热门饭店</a>
+            <a class="nav-link" data-page="routes">精品路线</a>
+            <a class="nav-link" data-page="cultural">文创产品</a>
+            <a class="nav-link" data-page="business">业务拓展</a>
+            <a class="nav-link" data-page="about">关于我们</a>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+        <!-- 首页 -->
+        <div id="home" class="page active">
+            <h2 class="page-title">北国风光，冰雪龙江</h2>
+            <div class="home-banner">
+                <div class="snow-text">❄️ 冰雪龙江 · 全域景点导航 ❄️</div>
+            </div>
+            <div class="home-desc">
+                <p>黑龙江，位于中国最北、最东的省份，拥有极致的冰雪奇观、广袤的森林湿地与浓郁的北方民俗。这里是冰雪的王国，是生态的天堂，更是体验北国风情的绝佳目的地。</p>
+                <p>从哈尔滨的欧式建筑到雪乡的童话世界，从亚布力的激情滑雪到漠河的极光星空，每一处风景都在诉说着黑龙江的独特魅力。</p>
+            </div>
+        </div>
+
+        <!-- 热门景点 - 扩充至8个 -->
+        <div id="spots" class="page">
+            <h2 class="page-title">热门景点</h2>
+            <div class="spot-grid">
+                <!-- 1 -->
+                <div class="spot-card" data-id="0">
+                    <img src='photo2.jpg' alt="冰雪大世界">
+                    <div class="spot-info">
+                        <h4>哈尔滨冰雪大世界</h4>
+                        <p>世界最大的冰雪主题乐园，冰雕、雪雕与灯光交相辉映，是冬季必打卡的梦幻之地。</p>
+                    </div>
+                </div>
+                <!-- 2 -->
+                <div class="spot-card" data-id="1">
+                    <img src='photo3.jpg' alt="雪乡">
+                    <div class="spot-info">
+                        <h4>中国雪乡</h4>
+                        <p>积雪期长达7个月，雪蘑菇屋、雪韵大街构成了童话般的冰雪世界。</p>
+                    </div>
+                </div>
+                <!-- 3 -->
+                <div class="spot-card" data-id="2">
+                    <img src='photo4.jpg' alt="镜泊湖">
+                    <div class="spot-info">
+                        <h4>镜泊湖</h4>
+                        <p>中国最大、世界第二大的高山堰塞湖，冬季化身为梦幻的冰雪王国。</p>
+                      </div>
+                </div>
+                <!-- 4 -->
+                <div class="spot-card" data-id="3">
+                    <img src='photo5.jpg' alt="圣索菲亚教堂">
+                    <div class="spot-info">
+                        <h4>圣索菲亚教堂</h4>
+                        <p>远东地区最大的东正教教堂，拜占庭风格建筑，哈尔滨标志性景点。</p>
+                    </div>
+                </div>
+                <!-- 5 新增 -->
+                <div class="spot-card" data-id="4">
+                    <img src='photo6.jpg' alt="太阳岛">
+                    <div class="spot-info">
+                        <h4>太阳岛</h4>
+                        <p>国家5A级景区，夏季绿树成荫，冬季雪雕艺术博览会闻名全国。</p>
+                    </div>
+                </div>
+                <!-- 6 新增 -->
+                <div class="spot-card" data-id="5">
+                    <img src='photo7.jpg' alt="哈药六厂">
+                    <div class="spot-info">
+                        <h4>哈药六厂</h4>
+                        <p>被誉为「东方卢浮宫」，欧式奢华建筑，哈尔滨网红打卡地标。</p>
+                    </div>
+                </div>
+                <!-- 7 新增 -->
+                <div class="spot-card" data-id="6">
+                    <img src='photo8.jpg' alt="中华巴洛克">
+                    <div class="spot-info">
+                        <h4>中华巴洛克</h4>
+                        <p>哈尔滨百年历史街区，中西合璧建筑，承载老道外民俗文化。</p>
+                    </div>
+                </div>
+                <!-- 8 新增 -->
+                <div class="spot-card" data-id="7">
+                    <img src='photo9.jpg' alt="哈尔滨大剧院">
+                    <div class="spot-info">
+                        <h4>哈尔滨大剧院</h4>
+                        <p>世界级艺术殿堂，独属于音乐之都的浪漫，冰与光的交响曲。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔥 景点详情页 -->
+        <div id="spot-detail" class="page">
+            <h2 class="page-title" id="detail-title">景点名称</h2>
+            <div class="detail-desc" id="detail-content">景点详细介绍</div>
+            <div class="detail-img-grid" id="detail-img">
+                <!-- 自动加载4张景点图片 -->
+            </div>
+            <button class="back-btn" onclick="backToSpotList()">← 返回景点列表</button>
+        </div>
+
+        <!-- 🔥 热门饭店（全新升级8家） -->
+        <div id="food" class="page">
+            <h2 class="page-title">龙江热门饭店</h2>
+            <div class="food-grid">
+                <!-- 1 -->
+                <div class="food-card" data-id="0">
+                    <img src='老厨家.jpg' alt="老厨家">
+                    <h4>老厨家</h4>
+                </div>
+                <!-- 2 -->
+                <div class="food-card" data-id="1">
+                    <img src='薛府一品酱骨.jpg' alt="薛府一品酱骨">
+                    <h4>薛府一品酱骨</h4>
+                </div>
+                <!-- 3 -->
+                <div class="food-card" data-id="2">
+                    <img src='关东大院.jpg' alt="关东大院">
+                    <h4>关东大院</h4>
+                </div>
+                <!-- 4 -->
+                <div class="food-card" data-id="3">
+                    <img src='马迭尔西餐厅.jpg' alt="马迭尔西餐厅">
+                    <h4>马迭尔西餐厅</h4>
+                </div>
+                <!-- 5 -->
+                <div class="food-card" data-id="4">
+                    <img src='老六杀猪菜.jpg' alt="老六杀猪菜">
+                    <h4>老六杀猪菜</h4>
+                </div>
+                <!-- 6 -->
+                <div class="food-card" data-id="5">
+                    <img src='山河屯铁锅炖.jpg' alt="山河屯铁锅炖">
+                    <h4>山河屯铁锅炖</h4>
+                </div>
+                <!-- 7 -->
+                <div class="food-card" data-id="6">
+                    <img src='福成厚江鱼馆.jpg' alt="福成厚江鱼馆">
+                    <h4>福成厚江鱼馆</h4>
+                </div>
+                <!-- 8 -->
+                <div class="food-card" data-id="7">
+                    <img src='知音酒楼.jpg' alt="知音酒楼">
+                    <h4>知音酒楼</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔥 饭店详情页（新增） -->
+        <div id="food-detail" class="page">
+            <h2 class="page-title" id="food-title">饭店名称</h2>
+            <div class="detail-desc" id="food-content">饭店详细介绍+菜品价格</div>
+            <div class="detail-img-grid" id="food-img">
+                <!-- 自动加载饭店图片 -->
+            </div>
+            <button class="back-btn" onclick="backToFoodList()">← 返回饭店列表</button>
+        </div>
+
+        <!-- 🔥 新增：路线每日详情页 -->
+        <div id="route-detail" class="page">
+            <h2 class="page-title" id="route-title">地点名称</h2>
+            <div class="detail-desc" id="route-content">
+                <p><strong>📍 必打卡地点推荐：</strong></p>
+                <p id="check-in"></p>
+                <p><strong>🌟 当地特色：</strong></p>
+                <p id="feature"></p>
+            </div>
+            <div class="detail-img-grid" id="route-img">
+                <!-- 自动加载地点图片 -->
+            </div>
+            <button class="back-btn" onclick="backToRouteList()">← 返回路线列表</button>
+        </div>
+
+        <!-- 🔥 升级：文创产品（指定4款） -->
+        <div id="cultural" class="page">
+            <h2 class="page-title">龙江文创产品</h2>
+            <div class="cultural-grid">
+                <!-- 1 一带一路拼图 -->
+                <div class="cultural-card" data-id="0">
+                    <img src='一带一路拼图.jpg' alt="一带一路拼图">
+                    <h4>一带一路拼图</h4>
+                    <p>文旅融合创意拼图，纪念收藏首选</p>
+                </div>
+                <!-- 2 流沙冰箱贴 -->
+                <div class="cultural-card" data-id="1">
+                    <img src='流沙冰箱贴.jpg' alt="流沙冰箱贴">
+                    <h4>流沙冰箱贴</h4>
+                    <p>梦幻流沙质感，冰雪主题文创小物</p>
+                </div>
+                <!-- 3 冰雪四件套 -->
+                <div class="cultural-card" data-id="2">
+                    <img src='冰雪四件套.jpg' alt="冰雪四件套">
+                    <h4>冰雪四件套</h4>
+                    <p>黑龙江冰雪元素全套文创礼盒</p>
+                </div>
+                <!-- 4 精美文创礼盒 -->
+                <div class="cultural-card" data-id="3">
+                    <img src='精美文创礼盒.jpg' alt="精美文创礼盒">
+                    <h4>精美文创礼盒</h4>
+                    <p>高端定制礼盒，送礼纪念佳品</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔥 新增：文创产品详情页 -->
+        <div id="cultural-detail" class="page">
+            <h2 class="page-title" id="cultural-title">文创产品名称</h2>
+            <div class="detail-desc" id="cultural-content">设计理念+产品特点</div>
+            <div class="detail-img-grid" id="cultural-img">
+                <!-- 自动加载文创图片 -->
+            </div>
+            <button class="back-btn" onclick="backToCulturalList()">← 返回文创列表</button>
+        </div>
+
+        <!-- 业务拓展 -->
+        <div id="business" class="page">
+            <h2 class="page-title">业务拓展</h2>
+            <div class="business-box">
+                <p><strong>平台文创业务拓展规划</strong></p>
+                <p>1. <strong>文创产品研发</strong>：依托黑龙江冰雪文化、民俗文化、景区特色，自主研发设计高品质文创周边产品。</p>
+                <p>2. <strong>线上线下联动</strong>：通过本平台线上展示销售，同步对接全省各大景区、商圈开设文创线下体验店。</p>
+                <p>3. <strong>合作赋能</strong>：与本地手工艺人、设计师、企业深度合作，赋能龙江文创产业发展，推广黑龙江特色文化。</p>
+                <p>4. <strong>文旅融合</strong>：将文创产品与旅游路线、景区体验深度结合，打造「旅游+文创」一体化服务体系。</p>
+                <p>5. <strong>品牌打造</strong>：树立「龙江文创」专属品牌，让黑龙江文化通过文创产品走向全国。</p>
+                <p>6. <strong>合作咨询</strong>：欢迎各界商家、企业洽谈合作，共筑龙江文旅新生态！</p>
+            </div>
+        </div>
+
+        <!-- 精品路线 -->
+        <div id="routes" class="page">
+            <h2 class="page-title">精品旅游路线</h2>
+            <div class="route-list">
+                <!-- 冬季经典5日游 -->
+                <div class="route-item">
+                    <div class="route-header">冬季经典5日游</div>
+                    <div class="route-tips">✅ 最佳季节：12月-2月 | ✅ 建议装备：加厚羽绒服、雪地靴</div>
+                    
+                    <div class="route-day" data-route="0">
+                        <img src='photo5.jpg' alt="圣索菲亚教堂" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D1:</strong> 抵达哈尔滨 → 中央大街 → 圣索菲亚教堂</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="1">
+                        <img src='photo2.jpg' alt="冰雪大世界" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D2:</strong> 哈尔滨冰雪大世界 → 松花江冰雪乐园</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="2">
+                        <img src='photo10-1.jpg' alt="亚布力滑雪场" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D3:</strong> 亚布力滑雪场 → 激情滑雪体验</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="3">
+                        <img src='photo3.jpg' alt="雪乡" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D4:</strong> 中国雪乡 → 雪韵大街 → 梦幻家园</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="4">
+                        <img src='photo11.jpg' alt="雪乡日出" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D5:</strong> 雪乡日出 → 返程</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生态康养4日游 -->
+                <div class="route-item">
+                    <div class="route-header">生态康养4日游</div>
+                    <div class="route-tips">✅ 最佳季节：5月-10月 | ✅ 特色：森林氧吧、休闲康养</div>
+                    
+                    <div class="route-day" data-route="5">
+                        <img src='photo12-1.jpg' alt="五营国家森林公园" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D1:</strong> 抵达伊春 → 五营国家森林公园</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="6">
+                        <img src='photo13-1.jpg' alt="汤旺河林海奇石" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D2:</strong> 汤旺河林海奇石 → 森林徒步</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="7">
+                        <img src='photo14-4.jpg' alt="茅兰沟国家森林公园" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D3:</strong> 茅兰沟国家森林公园 → 溪水漫步</p>
+                        </div>
+                    </div>
+                    
+                    <div class="route-day" data-route="8">
+                        <img src='photo14-2.jpg' alt="返程" class="route-day-img">
+                        <div class="route-day-info">
+                            <p><strong>D4:</strong> 返程</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关于我们 -->
+        <div id="about" class="page">
+            <h2 class="page-title">关于我们</h2>
+            <div class="contact-box">
+                <p><strong>黑龙江旅游网</strong></p>
+                <p>地址：黑龙江省哈尔滨市松北区学海街1号</p>
+                <p>电话：400-8888-9999</p>
+                <p>邮箱：info@hljtravel.com</p>
+                <p>工作时间：周一至周日 9:00-18:00</p>
+                <p>© 2026 北国风光 · 全域旅游服务平台</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部版权 -->
+    <div class="footer">
+        <p>黑龙江旅游官网 © 2026 北国风光 · 全域旅游服务平台</p>
+        <p class="tags">赏冰玩雪 | 森林康养 | 民俗文化 | 美食之旅 | 龙江文创</p>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backTop">↑</button>
+
+    <script>
+        // 8大景点数据
+        const spotData = [
+            {
+                name: "哈尔滨冰雪大世界",
+                content: "哈尔滨冰雪大世界始创于1999年，是世界最大的冰雪主题公园，以冰雕、雪雕、冰雪游乐项目为核心。景区占地60万平方米，每年冬季用数十万立方米的冰雪打造出梦幻城堡、冰雪迷宫、冰滑梯等景观，夜晚配合灯光秀，宛如童话世界。这里是哈尔滨冬季旅游的核心地标，也是全球冰雪艺术的殿堂，每年吸引数百万游客前来打卡。",
+                imgs: ["photo2-1.jpg","photo2-2.jpg","photo2-3.jpg","photo2-4.jpg"]
+            },
+            {
+                name: "中国雪乡",
+                content: "中国雪乡位于牡丹江市双峰林场，积雪期长达7个月，积雪厚度可达2米。独特的气候造就了独一无二的雪蘑菇、雪屋檐景观，雪韵大街、梦幻家园、雪乡舞台是核心景点。这里冬季银装素裹，炊烟袅袅，是名副其实的冰雪童话世界，也是《爸爸去哪儿》等综艺的取景地，成为全国最热门的冰雪旅游目的地之一。",
+                imgs: ["photo3-1.jpg","photo3-2.jpg","photo3-3.jpg","photo3-4.jpg"]
+            },
+            {
+                name: "镜泊湖",
+                content: "镜泊湖是中国最大的高山堰塞湖，国家5A级景区，位于牡丹江市。冬季的镜泊湖完全冰封，形成壮观的冰瀑、冰洞、冰湖景观，吊水楼瀑布冬季化身冰瀑奇观，震撼无比。景区还拥有独特的冬捕文化、温泉体验，是集自然景观、民俗文化、休闲康养于一体的综合性景区。",
+                imgs: ["photo4-1.jpg","photo4-2.jpg","photo4-3.jpg","photo4-4.jpg"]
+            },
+            {
+                name: "圣索菲亚教堂",
+                content: "圣索菲亚教堂始建于1907年，是远东地区最大的东正教教堂，拜占庭风格建筑，哈尔滨的城市地标。教堂高53.35米，绿色穹顶、红色砖墙极具欧式风情，内部展示哈尔滨百年历史文化。广场周边是哈尔滨最繁华的商圈，是游客必打卡的人文景观，也是哈尔滨欧式风情的最佳代表。",
+                imgs: ["photo5-1.jpg","photo5-2.jpg","photo5-3.jpg","photo5-4.jpg"]
+            },
+            {
+                name: "太阳岛",
+                content: "太阳岛是哈尔滨国家5A级景区，位于松花江北岸。夏季绿树成荫、江水环绕，是避暑休闲胜地；冬季举办太阳岛雪博会，是全国最大的雪雕艺术展览。景区内有太阳石、天鹅湖、冰雪艺术馆等景点，是哈尔滨自然景观与冰雪艺术结合的标杆景区，也是哈尔滨城市名片之一。",
+                imgs: ["photo6-1.jpg","photo6-2.jpg","photo6-3.jpg","photo6-4.jpg"]
+            },
+            {
+                name: "哈药六厂",
+                content: "哈药六厂建筑被誉为「东方卢浮宫」，位于哈尔滨香坊区。欧式古典建筑风格，金色穹顶、大理石立柱、雕花装饰奢华大气，完全颠覆了工厂的传统印象。如今成为哈尔滨网红打卡地标，免费对外开放，是工业旅游与欧式建筑结合的独特景点，吸引无数游客前来拍照打卡。",
+                imgs: ["photo7-1.jpg","photo7-2.jpg","photo7-3.jpg","photo7-4.jpg"]
+            },
+            {
+                name: "中华巴洛克",
+                content: "中华巴洛克街区位于哈尔滨老道外，是中国现存最大的中华巴洛克建筑群。百年历史的中西合璧建筑，外墙是欧式巴洛克风格，内部是中式四合院结构，承载着哈尔滨的百年民俗文化。街区内有老字号美食、复古商铺、历史展馆，是感受哈尔滨老城区风情、品尝地道美食的必去之地。",
+                imgs: ["photo8-1.jpg","photo8-2.jpg","photo8-3.jpg","photo8-4.jpg"]
+            },
+            {
+                name: "哈尔滨大剧院",
+                content: "哈尔滨大剧院是国内顶级的冰雪艺术文化地标，拥有1600座大型歌剧主剧场、400座多功能小剧场、世界级原声声学系统、网红屋顶观光环廊等优质文旅资源，主打歌剧、舞剧、交响乐、话剧、室内乐等各类高雅艺术演出。核心看点是斩获国际大奖的冰雪流线建筑美学与零扩音自然原声演绎，极致惊艳、震撼人心；全景光影大堂、湿地观景舞台、高空观景环廊深受文艺爱好者、亲子家庭与摄影游客喜爱。这里是冰城文艺打卡、艺术美育的首选目的地，也是国内独一无二的冰雪自然风艺术建筑景区，集建筑观光、艺术观赏、美育科普、休闲观景于一体。",
+                imgs: ["photo9-1.jpg","photo9-2.jpg","photo9-3.jpg","photo9-4.jpg"]
+            }
+        ];
+
+        // 🔥 8家热门饭店数据（名称+介绍+招牌菜品+价格+图片）
+        const foodData = [
+            {
+                name: "老厨家",
+                content: "【饭店简介】哈尔滨百年老字号，锅包肉发源地，国家级非物质文化遗产传承店，始建于1898年。\n\n【招牌菜品&价格】\n✅ 招牌锅包肉：48元/份（正宗老式酸甜口）\n✅ 地三鲜：28元/份\n✅ 油炸冰棍：32元/份\n✅ 得莫利炖鱼：88元/份\n✅ 东北大拉皮：22元/份\n\n【套餐推荐】2-3人欢聚套餐：168元（含锅包肉+地三鲜+大拉皮+米饭）",
+                imgs: ["老厨家-1.jpg","老厨家-2.jpg","老厨家-3.jpg","老厨家-4.jpg"]
+            },
+            {
+                name: "薛府一品酱骨",
+                content: "【饭店简介】哈尔滨知名酱骨连锁品牌，主打东北特色酱大骨，肉质软烂、酱香浓郁，本地人必吃餐厅。\n\n【招牌菜品&价格】\n✅ 招牌酱大骨：58元/斤\n✅ 酱排骨：68元/斤\n✅ 东北酸菜白肉：42元/份\n✅ 粘豆包：18元/份\n✅ 小米粥：免费\n\n【套餐推荐】4人酱骨套餐：268元（酱骨2斤+酸菜白肉+凉菜+主食）",
+                imgs: ["薛府一品酱骨-1.jpg","薛府一品酱骨-2.jpg","薛府一品酱骨-3.jpg","薛府一品酱骨-4.jpg"]
+            },
+            {
+                name: "关东大院",
+                content: "【饭店简介】东北民俗特色大院，复古装修，二人转表演+东北菜，沉浸式体验关东文化。\n\n【招牌菜品&价格】\n✅ 铁锅炖大鹅：128元/份\n✅ 锅包肉：42元/份\n✅ 杀猪菜：58元/份\n✅ 粘豆包：20元/份\n✅ 大花卷：15元/个\n\n【套餐推荐】6人家庭套餐：368元（含铁锅炖+4道凉菜+主食）",
+                imgs: ["关东大院.jpg","关东大院-2.jpg","关东大院-3.jpg","关东大院-4.jpg"]
+            },
+            {
+                name: "马迭尔西餐厅",
+                content: "【饭店简介】中央大街百年老字号西餐厅，欧式装修，哈尔滨俄式西餐天花板。\n\n【招牌菜品&价格】\n✅ 俄式红菜汤：38元/份\n✅ 罐牛：78元/份\n✅ 马迭尔烤鸡：88元/只\n✅ 俄式列巴：28元/个\n✅ 奶油芝士焗大虾：68元/份\n\n【套餐推荐】双人西餐套餐：298元（红菜汤+罐牛+烤鸡+甜品）",
+                imgs: ["马迭尔西餐厅-1.jpg","马迭尔西餐厅-2.jpg","马迭尔西餐厅-3.jpg","马迭尔西餐厅-4.jpg"]
+            },
+            {
+                name: "老六杀猪菜",
+                content: "【饭店简介】哈尔滨杀猪菜天花板，农家院风格，现杀现做，东北农家菜代表。\n\n【招牌菜品&价格】\n✅ 杀猪菜全家福：68元/份\n✅ 血肠：38元/份\n✅ 蒜泥白肉：42元/份\n✅ 农家大豆腐：26元/份\n✅ 酸菜粉条：24元/份\n\n【套餐推荐】5人农家套餐：288元（杀猪菜+血肠+4道农家菜）",
+                imgs: ["老六杀猪菜-1.jpg","老六杀猪菜-2.jpg","老六杀猪菜-3.jpg","老六杀猪菜-4.jpg"]
+            },
+            {
+                name: "山河屯铁锅炖",
+                content: "【饭店简介】全国连锁东北铁锅炖品牌，柴火铁锅现炖，暖心暖胃，冬季必吃。\n\n【招牌菜品&价格】\n✅ 铁锅炖排骨：118元/份\n✅ 铁锅炖鱼：138元/份\n✅ 贴饼子：15元/份\n✅ 豆角干：22元/份\n✅ 宽粉：18元/份\n\n【套餐推荐】3人铁锅炖套餐：188元（炖品+配菜+贴饼子）",
+                imgs: ["山河屯铁锅炖-1.jpg","山河屯铁锅炖-2.jpg","山河屯铁锅炖-3.jpg","山河屯铁锅炖-4.jpg"]
+            },
+            {
+                name: "福成厚江鱼馆",
+                content: "【饭店简介】哈尔滨江鲜特色餐厅，主打松花江野生鱼，新鲜现做，东北鱼宴代表。\n\n【招牌菜品&价格】\n✅ 清蒸江鲤鱼：168元/条\n✅ 红烧嘎牙子：88元/份\n✅ 鱼丸汤：48元/份\n✅ 炸江虾：38元/份\n✅ 凉拌鱼皮：26元/份\n\n【套餐推荐】江鱼4人套餐：398元（全鱼宴+凉菜）",
+                imgs: ["福成厚江鱼馆-1.jpg","福成厚江鱼馆-2.jpg","福成厚江鱼馆-3.jpg","福成厚江鱼馆-4.jpg"]
+            },
+            {
+                name: "知音酒楼",
+                content: "【饭店简介】哈尔滨清真老字号，主打清真东北菜，烧卖、扒肉是招牌，本地人私藏老店。\n\n【招牌菜品&价格】\n✅ 清真烧卖：32元/笼\n✅ 扒肉条：58元/份\n✅ 水爆肚：48元/份\n✅ 羊肉烧麦：36元/笼\n✅ 清真酱牛肉：68元/份\n\n【套餐推荐】2人清真套餐：128元（烧卖+扒肉+凉菜）",
+                imgs: ["知音酒楼-1.jpg","知音酒楼-2.jpg","知音酒楼-3.jpg","知音酒楼-4.jpg"]
+            }
+        ];
+
+        // 🔥 新增：路线每日详情数据（打卡推荐+特色+图片）
+        const routeDetailData = [
+            // 冬季5日游 D1
+            {
+                name: "哈尔滨·中央大街+圣索菲亚教堂",
+                checkIn: "1. 圣索菲亚教堂广场（最佳拍照机位）；2. 中央大街步行街（百年石板路）；3. 马迭尔冰棍售卖点；4. 防洪纪念塔；5. 松花江畔",
+                feature: "哈尔滨核心欧式风情区，拥有71栋欧式建筑，是亚洲最长步行街；融合俄式、拜占庭风格，是哈尔滨城市名片，美食、美景、人文一站式体验",
+                imgs: ["photo5-1.jpg","photo5-2.jpg","photo5-3.jpg","photo5-4.jpg"]
+            },
+            // 冬季5日游 D2
+            {
+                name: "哈尔滨·冰雪大世界+松花江",
+                checkIn: "1. 冰雪大世界主城堡（夜景必拍）；2. 超级冰滑梯；3. 冰雪灯光秀舞台；4. 松花江冰面娱乐区；5. 冰雪雕塑艺术区",
+                feature: "世界顶级冰雪主题景区，纯冰打造的梦幻城堡，冬季限定景观；松花江冰面可体验滑冰、冰滑梯、雪地摩托，是冬季游玩核心",
+                imgs: ["photo2-1.jpg","photo2-2.jpg","photo2-3.jpg","photo2-4.jpg"]
+            },
+            // 冬季5日游 D3
+            {
+                name: "亚布力滑雪场",
+                checkIn: "1. 初级滑雪道（新手友好）；2. 高山观光缆车；3. 滑雪装备大厅；4. 雪地温泉；5. 森林雪景观景台",
+                feature: "中国最大的滑雪场之一，国家滑雪训练基地；拥有初/中/高级雪道，配套设施完善，滑雪体验国内顶尖，冬季必玩",
+                imgs: ["photo10-1.jpg","photo10-2.jpg","photo10-3.jpg","photo10-4.jpg"]
+            },
+            // 冬季5日游 D4
+            {
+                name: "中国雪乡",
+                checkIn: "1. 雪韵大街；2. 梦幻家园观景台；3. 雪蘑菇屋核心区；4. 雪乡舞台；5. 东北民俗小院",
+                feature: "全球独一无二的雪蘑菇景观，积雪期7个月；东北民俗浓郁，夜景宛如童话世界，是中国冰雪旅游天花板",
+                imgs: ["photo3-1.jpg","photo3-4.jpg","photo3-2.jpg","photo3-3.jpg"]
+            },
+            // 冬季5日游 D5
+            {
+                name: "雪乡日出+返程",
+                checkIn: "1. 雪乡后山观景台（日出最佳机位）；2. 清晨雪韵大街；3. 雪乡特产超市；4. 东北民俗拍照点",
+                feature: "雪乡清晨日出云海+雪景绝美，人少景静；返程前可采购东北特产、伴手礼，完美收尾冰雪之旅",
+                imgs: ["photo11.jpg","photo3-2.jpg","photo3-3.jpg","photo3-4.jpg"]
+            },
+            // 生态4日游 D1
+            {
+                name: "伊春·五营国家森林公园",
+                checkIn: "1. 红松原始林；2. 森林氧吧步道；3. 天赐湖；4. 森林小火车；5. 观松台",
+                feature: "中国最大红松原始林，负氧离子含量极高；天然森林氧吧，夏季避暑、秋季赏红叶，生态康养首选",
+                imgs: ["photo12-1.jpg","photo12-2.jpg","photo12-3.jpg","photo12-4.jpg"]
+            },
+            // 生态4日游 D2
+            {
+                name: "汤旺河林海奇石景区",
+                checkIn: "1. 奇石峰林；2. 森林徒步道；3. 观景塔；4. 一线天景观；5. 湿地花海",
+                feature: "国家5A级景区，花岗岩奇石+原始森林结合；地质奇观与生态风光完美融合，徒步、摄影、康养绝佳",
+                imgs: ["photo13-1.jpg","photo13-2.jpg","photo13-3.jpg","photo13-4.jpg"]
+            },
+            // 生态4日游 D3
+            {
+                name: "茅兰沟国家森林公园",
+                checkIn: "1. 茅兰瀑布；2. 溪水峡谷；3. 玻璃观景台；4. 森林栈道；5. 野生动物园",
+                feature: "黑龙江小九寨，峡谷、溪流、瀑布、森林全覆盖；原生态自然景观，水质清澈，是生态旅游秘境",
+                imgs: ["photo14-1.jpg","photo14-2.jpg","photo14-3.jpg","photo14-4.jpg"]
+            },
+            // 生态4日游 D4
+            {
+                name: "伊春返程",
+                checkIn: "1. 伊春特产市场；2. 森林文创店；3. 伊春市区观景台；4. 东北农家菜馆",
+                feature: "伊春特产：蓝莓干、松子、森林蜂蜜；结束生态康养之旅，带走天然绿色特产，回味森林之旅",
+                imgs: ["photo14-4.jpg","photo14-3.jpg","photo14-2.jpg","photo14-1.jpg"]
+            }
+        ];
+
+        // 🔥 新增：4款文创产品数据（设计理念+产品特点+图片）
+        const culturalData = [
+            {
+                name: "一带一路拼图",
+                content: "【设计理念】以「一带一路」倡议为核心，融合黑龙江边境文化、冰雪文化与丝路风情，将哈尔滨地标、中俄边境风光、丝路沿线特色景观融入拼图设计，传递文旅融合、互联互通的理念。\n\n【产品特点】1. 1000片高清定制拼图，画质细腻，拼合精准；2. 原创手绘设计，独一无二的文旅纪念价值；3. 加厚卡纸材质，环保无异味，可装裱成装饰画；4. 适合亲子互动、休闲解压、旅游纪念收藏。",
+                imgs: ["一带一路拼图-1.jpg","一带一路拼图-2.jpg","一带一路拼图-3.jpg","一带一路拼图-4.jpg"]
+            },
+            {
+                name: "流沙冰箱贴",
+                content: "【设计理念】提取黑龙江冰雪、松花江、圣索菲亚教堂、雪乡等核心元素，采用梦幻流沙工艺，将北国风光融入小巧的冰箱贴中，打造流动的冰雪美景，兼具实用性与观赏性。\n\n【产品特点】1. 高清玻璃流沙材质，晃动即现梦幻冰雪景观；2. 强力磁吸设计，贴合冰箱、白板等金属表面；3. 迷你便携，颜值超高，是伴手礼首选；4. 防水耐摔，长期使用不褪色、不变形。",
+                imgs: ["流沙冰箱贴-1.jpg","流沙冰箱贴-2.jpg","流沙冰箱贴-3.jpg","流沙冰箱贴-4.jpg"]
+            },
+            {
+                name: "冰雪四件套",
+                content: "【设计理念】围绕黑龙江「冰雪之都」核心IP，打造全套冰雪主题文创组合，包含书签、钥匙扣、徽章、笔记本四件套，全覆盖日常使用场景，让冰雪文化融入生活。\n\n【产品特点】1. 一套四件，一站式满足收藏、使用、送礼需求；2. 金属+皮质高端材质，做工精致质感拉满；3. 冰雪元素全覆盖，图案均为原创手绘；4. 便携实用，办公、出行、学习均可使用。",
+                imgs: ["冰雪四件套-1.jpg","冰雪四件套-2.jpg","冰雪四件套-3.jpg","冰雪四件套-4.jpg"]
+            },
+            {
+                name: "精美文创礼盒",
+                content: "【设计理念】高端定制龙江文旅礼盒，整合黑龙江最具代表性的文创单品，采用轻奢礼盒包装，主打「送礼有面子、收藏有价值」，是商务馈赠、旅游纪念、节日送礼的顶级选择。\n\n【产品特点】1. 豪华礼盒包装，烫金工艺，高端大气；2. 内含多款爆款文创单品，组合丰富；3. 原创设计，限量发售，收藏价值极高；4. 配套礼品袋，开箱即送，无需额外包装。",
+                imgs: ["精美文创礼盒-1.jpg","精美文创礼盒-2.jpg","精美文创礼盒-3.jpg","精美文创礼盒-4.jpg"]
+            }
+        ];
+
+        // 页面切换逻辑
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const spotCards = document.querySelectorAll('.spot-card');
+        const foodCards = document.querySelectorAll('.food-card');
+        const culturalCards = document.querySelectorAll('.cultural-card'); // 文创卡片
+        const routeDays = document.querySelectorAll('.route-day');
+        
+        // 详情页元素
+        const detailPage = document.getElementById('spot-detail');
+        const detailTitle = document.getElementById('detail-title');
+        const detailContent = document.getElementById('detail-content');
+        const detailImg = document.getElementById('detail-img');
+        
+        const foodDetailPage = document.getElementById('food-detail');
+        const foodTitle = document.getElementById('food-title');
+        const foodContent = document.getElementById('food-content');
+        const foodImg = document.getElementById('food-img');
+        
+        const routeDetailPage = document.getElementById('route-detail');
+        const routeTitle = document.getElementById('route-title');
+        const checkInEl = document.getElementById('check-in');
+        const featureEl = document.getElementById('feature');
+        const routeImg = document.getElementById('route-img');
+        
+        // 🔥 文创详情页元素
+        const culturalDetailPage = document.getElementById('cultural-detail');
+        const culturalTitle = document.getElementById('cultural-title');
+        const culturalContent = document.getElementById('cultural-content');
+        const culturalImg = document.getElementById('cultural-img');
+
+        // 导航切换
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(l => l.classList.remove('active'));
+                pages.forEach(p => p.classList.remove('active'));
+                link.classList.add('active');
+                const targetPage = link.dataset.page;
+                document.getElementById(targetPage).classList.add('active');
+            });
+        });
+
+        // 景点点击跳转详情
+        spotCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const id = card.dataset.id;
+                const data = spotData[id];
+                detailTitle.innerText = data.name;
+                detailContent.innerText = data.content;
+                detailImg.innerHTML = "";
+                data.imgs.forEach(img => {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = img;
+                    imgEl.alt = data.name;
+                    detailImg.appendChild(imgEl);
+                });
+                pages.forEach(p => p.classList.remove('active'));
+                detailPage.classList.add('active');
+            });
+        });
+
+        // 饭店点击跳转详情
+        foodCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const id = card.dataset.id;
+                const data = foodData[id];
+                foodTitle.innerText = data.name;
+                foodContent.innerText = data.content;
+                foodImg.innerHTML = "";
+                data.imgs.forEach(img => {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = img;
+                    imgEl.alt = data.name;
+                    foodImg.appendChild(imgEl);
+                });
+                pages.forEach(p => p.classList.remove('active'));
+                foodDetailPage.classList.add('active');
+            });
+        });
+
+        // 🔥 文创点击跳转详情
+        culturalCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const id = card.dataset.id;
+                const data = culturalData[id];
+                culturalTitle.innerText = data.name;
+                culturalContent.innerText = data.content;
+                culturalImg.innerHTML = "";
+                data.imgs.forEach(img => {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = img;
+                    imgEl.alt = data.name;
+                    culturalImg.appendChild(imgEl);
+                });
+                pages.forEach(p => p.classList.remove('active'));
+                culturalDetailPage.classList.add('active');
+            });
+        });
+
+        // 路线点击跳转详情
+        routeDays.forEach(day => {
+            day.addEventListener('click', () => {
+                const id = day.dataset.route;
+                const data = routeDetailData[id];
+                routeTitle.innerText = data.name;
+                checkInEl.innerText = data.checkIn;
+                featureEl.innerText = data.feature;
+                routeImg.innerHTML = "";
+                data.imgs.forEach(img => {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = img;
+                    imgEl.alt = data.name;
+                    routeImg.appendChild(imgEl);
+                });
+                pages.forEach(p => p.classList.remove('active'));
+                routeDetailPage.classList.add('active');
+            });
+        });
+
+        // 返回函数
+        function backToSpotList() {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById('spots').classList.add('active');
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-page="spots"]').classList.add('active');
+        }
+        function backToFoodList() {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById('food').classList.add('active');
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-page="food"]').classList.add('active');
+        }
+        function backToRouteList() {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById('routes').classList.add('active');
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-page="routes"]').classList.add('active');
+        }
+        // 🔥 返回文创列表
+        function backToCulturalList() {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById('cultural').classList.add('active');
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-page="cultural"]').classList.add('active');
+        }
+
+        // 返回顶部
+        const backTop = document.getElementById('backTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backTop.style.display = 'flex';
+            } else {
+                backTop.style.display = 'none';
+            }
+        });
+        backTop.addEventListener('click', () => {
+            window.scrollTo(0, 0);
+        });
+
+        // 全屏飘雪动画
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Snow {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 2 + 1;
+                this.speed = Math.random() + 0.5;
+                this.wind = Math.random() * 0.5 - 0.25;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+            }
+            update() {
+                this.y += this.speed;
+                this.x += this.wind;
+                if (this.y > canvas.height) {
+                    this.y = 0;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+        }
+
+        const snows = [];
+        for (let i = 0; i < 100; i++) {
+            snows.push(new Snow());
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            snows.forEach(snow => {
+                snow.draw();
+                snow.update();
+            });
+            requestAnimationFrame(animateSnow);
+        }
+        animateSnow();
+
+        // 窗口适配
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
